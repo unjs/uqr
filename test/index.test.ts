@@ -2,6 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { encode, renderSVG } from '../src'
 import { renderUnicode, renderUnicodeCompact } from '../src/render'
 
+describe('border', () => {
+  it.each([-1, 1.5, Number.NaN])('rejects %s instead of returning inconsistent dimensions', (border) => {
+    expect(() => encode('qrcode', { border })).toThrow(RangeError)
+  })
+
+  it.each([0, 4])('keeps both matrices square with a border of %i', (border) => {
+    const { size, data, types } = encode('qrcode', { border })
+    expect(size).toBe(21 + 2 * border)
+    for (const matrix of [data, types]) {
+      expect(matrix).toHaveLength(size)
+      for (const row of matrix)
+        expect(row).toHaveLength(size)
+    }
+  })
+})
+
 describe('should', () => {
   it('generate', () => {
     const { data, types } = encode('qrcode', {

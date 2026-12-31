@@ -58,7 +58,9 @@ export function encode(data: QrCodeGenerateData, options?: QrCodeGenerateOptions
 }
 
 function addBorder(input: QrCodeGenerateResult, border = 1): QrCodeGenerateResult {
-  if (!border)
+  if (!Number.isInteger(border) || border < 0)
+    throw new RangeError('Border must be a non-negative integer')
+  if (border === 0)
     return input
 
   const { size } = input
